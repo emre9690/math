@@ -134,7 +134,7 @@ theorem lt_of_A (hA : 1 ≤ E.A) (hw : 1 ≤ E.w) {x : ℕ} (h : E.A * (x + 1) �
   have : x + 1 ≤ E.A * (x + 1) := Nat.le_mul_of_pos_left _ hA
   omega
 
-theorem A_le (hNw : E.A * (N + 2) ≤ 2 ^ (E.w - 1)) {x : ℕ} (hx : x ≤ N + 1) : E.A * (x + 1) ≤ 2 ^ (E.w - 1) :=
+theorem A_le {N : ℕ} (hNw : E.A * (N + 2) ≤ 2 ^ (E.w - 1)) {x : ℕ} (hx : x ≤ N + 1) : E.A * (x + 1) ≤ 2 ^ (E.w - 1) :=
   le_trans (Nat.mul_le_mul_left _ (by omega)) hNw
 
 theorem minv_push (a b : ℕ) (l Fk : List ℕ) (o e1 e2 : ℕ) (σ : St) (hab : a ≠ b) (m : ℕ) (τ : St)
