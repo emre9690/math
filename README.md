@@ -1,13 +1,13 @@
-# Subset Sum in time O(2^(0.49995 n)), in Lean
+# Subset Sum in time O(2^(0.499905723 n)), in Lean
 
 A Lean 4 proof of
 
 ```lean
-theorem Race.bound : BigOSpeedrun.SubsetSum.SolvedInTime ((9999 : Rat) / 20000)
+theorem Race.bound : BigOSpeedrun.SubsetSum.SolvedInTime ((499905723 : Rat) / 1000000000)
 ```
 
 for the Subset Sum board of [bigospeedrun.com](https://bigospeedrun.com/subset-sum):
-a randomized word-RAM program that runs in time O(2^(0.49995 n)) on every random
+a randomized word-RAM program that runs in time O(2^(0.499905723 n)) on every random
 outcome and answers correctly with probability at least 2/3.
 
 - `Submission/Statement.lean` is the trusted statement, copied unchanged from
@@ -18,10 +18,14 @@ outcome and answers correctly with probability at least 2/3.
 
 ## Credit
 
-Lean formalization by 4latte and Chiikabu Labs, assisted by Claude Duet by Anthropic.
+The improved exponent was proved and submitted by emre9690, building on the
+original `0.49995` Lean formalization by 4latte and Chiikabu Labs, assisted by
+Claude Duet by Anthropic.
 
 The algorithm follows the paper «Subset Sum in Time O(2^0.49n)» (OpenAI,
-4 October 2026), with its parameters set for the exponent 0.49995.
+4 October 2026), using the same algorithm and parameters as the original Lean
+formalization. Its existing whole-run growth rate, `0.4999 + 6/2^20 + 1/2^45`,
+is strictly below the new exponent.
 
 ## Layout
 

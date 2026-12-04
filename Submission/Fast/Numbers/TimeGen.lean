@@ -5,7 +5,7 @@ import Submission.Fast.Numbers.TimeMain
 
 The free parameters of `spK` (`L`, `Kb`, `Lc`, `HB`, `Lc2`, `R`, `Fmax`), the output-routine bound `Cout` and the
 prime-draw bound `R0` may be any functions of `n` with these rates: `L, Kb, Lc, Lc2` polynomial (rate 0) and
-`HB, R, Fmax, Cout, R0` of rate `tmAC = 0.4999 + 6/2^20`. Then `BigO (tmTG …) 0.49995`.
+`HB, R, Fmax, Cout, R0` of rate `tmAC = 0.4999 + 6/2^20`. The whole-run bound has rate `tmAC + e45`.
 (`F`, `W1`, `W2` do not enter the cost.)
 -/
 
@@ -99,8 +99,9 @@ theorem tm_mainG {tg R0 : ℕ → ℕ} (ht : tmN tg (tmAC + e45)) (hR0 : tmN R0 
   · tm_ineq
 
 /-- **The time bound, generic form.** -/
-theorem tm_bigO_gen (B N0 : ℕ) (Ci tg R0 : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000)) (ht : tmN tg (tmAC + e45))
-    (hR0 : tmN R0 tmAC) : BigOSpeedrun.SubsetSum.BigO (tmTG B N0 Ci tg R0) (49995 / 100000) := by
+theorem tm_bigO_gen {α : ℚ} (B N0 : ℕ) (Ci tg R0 : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000))
+    (ht : tmN tg (tmAC + e45)) (hR0 : tmN R0 tmAC) (hα : tmAC + e45 < (α : ℝ)) :
+    BigOSpeedrun.SubsetSum.BigO (tmTG B N0 Ci tg R0) α := by
   have hm := tm_mainG ht hR0
   have hCi' : tmN Ci tmAC := tmN_le (by unfold tmAC; norm_num) hCi
   have h : tmN (fun n => B + 23 * n + Ci n + tmMainG tg R0 n) (tmAC + e45) := by
@@ -111,10 +112,15 @@ theorem tm_bigO_gen (B N0 : ℕ) (Ci tg R0 : ℕ → ℕ) (hCi : tmN Ci (4999 / 
     refine tmN_mono_ev ?_ h
     filter_upwards [eventually_ge_atTop N0] with n hn
     unfold tmTG; rw [if_neg (by omega : ¬ n < N0)]
-  obtain ⟨K, hK⟩ := tm_bigO_of 9999 20000 (by norm_num) hT (by have := tmA_lt; push_cast; linarith)
-  refine ⟨K, fun n _ => ?_⟩
-  rw [tm_rat_den, tm_rat_num]
-  exact hK n
+  have hα0 : 0 ≤ α := by
+    exact_mod_cast (add_nonneg tmAC_nonneg e45_pos.le).trans hα.le
+  have hnum : (α.num.toNat : ℝ) = (α.num : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr hα0)
+  have hrate : tmAC + e45 < (α.num.toNat : ℝ) / α.den := by
+    rw [hnum, ← Rat.cast_def]
+    exact hα
+  obtain ⟨K, hK⟩ := tm_bigO_of α.num.toNat α.den α.den_pos hT hrate
+  exact ⟨K, fun n _ => hK n⟩
 
 /-- `Z = 2^(m + (n+2m)/4 + c)`-type side bounds have rate `tmAC`. -/
 theorem tm_Z_lin (Z : ℕ → ℕ) (c : ℕ) (h : ∀ n, Z n ≤ 2 ^ ((par n).m + (n + 2 * (par n).m) / 4 + c)) :

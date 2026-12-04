@@ -13,8 +13,8 @@ the main command `s`.
 `final_of`: from (1) `s` halting with the value of a random program `p n x` within `C n` steps from any state that
 holds the input, (2) the error of `p n x` at most `1/3`, both for `2^(100 j) ≤ n` and `x.bits ≤ 2^(n/2^20)`, and
 (3) a `BigO` bound on `D(n+1) + (if n < 2^(100 j) then tmFB n else C n)` for every `D`, it follows that
-`SolvedInTime α`. `solved_of`: the same at `α = 0.49995` from the main-branch shape of `mb_mainE`, an `er_main`
-style error bound (eventually in `n`) and `tmN Ci 0.4999` for the init cost.
+`SolvedInTime α`. `solved_of`: the same for rational `α > tmAC + e45` from the main-branch shape of
+`mb_mainE`, an `er_main` style error bound (eventually in `n`) and `tmN Ci 0.4999` for the init cost.
 -/
 
 open BigOSpeedrun.SubsetSum SS.Prob SS.Prob.Prog Finset Filter Topology
@@ -229,11 +229,11 @@ theorem dp_wrong {n : ℕ} (x : Instance n) (v : Bool) :
   · rw [if_neg (fun h' => hv (h'.trans h)), if_neg hv]
 
 open Classical in
-/-- **`SolvedInTime 0.49995` from the three inputs of the main branch**: the main command `s` halts with the
+/-- **`SolvedInTime α` from the three inputs of the main branch**: the main command `s` halts with the
 value of `Pm n x` within `Ci n + tmMainG tmTgNk nkR0 n` steps for `2^100 ≤ n` (the shape of `mb_mainE`), its
 error is at most `1/3` for large `n` and `x.bits ≤ 2^(n/2^20)` (the shape of `er_main`, see `dp_wrong`), and the
-init cost has rate `0.4999`. -/
-theorem solved_of (s : Stmt) (Ci : ℕ → ℕ)
+init cost has rate `0.4999`. The exponent `α` is strictly above `tmAC + e45`. -/
+theorem solved_of {α : ℚ} (s : Stmt) (Ci : ℕ → ℕ)
     (Pm : ∀ (n : ℕ) (x : Instance n), Prog (BitVec (wordLength n x.bits)) Bool)
     (hwf : ∀ (n : ℕ) (x : Instance n) ρ, WF (brE (wordLength n x.bits) (brMi x) ρ) s)
     (hmain : ∀ (n : ℕ) (x : Instance n), 2 ^ 100 ≤ n →
@@ -242,8 +242,8 @@ theorem solved_of (s : Stmt) (Ci : ℕ → ℕ)
         Hl (brE (wordLength n x.bits) (brMi x) ρ) s m (runP (Pm n x) ρ 0).1 (Ci n + tmMainG tmTgNk nkR0 n))
     (herr : ∃ N1, ∀ n ≥ N1, ∀ (x : Instance n), x.bits ≤ 2 ^ (n / 2 ^ 20) →
       E (Pm n x) (wrongInd (fun i : Fin n => ((dpaN x i : ℕ) : ℤ)) (x.t : ℤ)) ≤ 1 / 3)
-    (hCi : tmN Ci (4999 / 10000)) :
-    SolvedInTime (49995 / 100000) := by
+    (hCi : tmN Ci (4999 / 10000)) (hα : tmAC + e45 < (α : ℝ)) :
+    SolvedInTime α := by
   obtain ⟨N1, hN1⟩ := herr
   have hj1 : N1 ≤ 2 ^ (100 * (N1 + 1)) :=
     le_trans (Nat.lt_two_pow_self).le (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -256,7 +256,7 @@ theorem solved_of (s : Stmt) (Ci : ℕ → ℕ)
     rw [e] at this; exact this
   · have hCi' : tmN (fun n => Ci n + D * n) (4999 / 10000) :=
       tmN_le (by norm_num) (tmN_add hCi (tmN_mul (tmN_c D) tmN_id))
-    refine BigO_mono' (fun n => ?_) (tm_bigO_nk D (2 ^ (100 * (N1 + 1))) _ hCi')
+    refine BigO_mono' (fun n => ?_) (tm_bigO_nk D (2 ^ (100 * (N1 + 1))) _ hCi' hα)
     unfold tmTG
     simp only []
     have hD1 : D * (n + 1) = D + D * n := by ring

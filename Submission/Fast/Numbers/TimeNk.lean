@@ -41,9 +41,10 @@ theorem tm_tgNk : tmN tmTgNk (tmAC + e45) := by
   have hL : tmN nkL 0 := tmN_mono (fun n => by unfold nkL; omega) (tmN_lin 2 0)
   exact tm_tgG hL tmN_id (tmN_lin 2 1) hHB tmN_id tm_Rt tm_Fmax (tm_CoutZ tm_nkZ)
 
-/-- **The time bound at parameters**: `BigO (tmTG B N0 Ci tmTgNk nkR0) 0.49995`. -/
-theorem tm_bigO_nk (B N0 : ℕ) (Ci : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000)) :
-    BigOSpeedrun.SubsetSum.BigO (tmTG B N0 Ci tmTgNk nkR0) (49995 / 100000) :=
-  tm_bigO_gen B N0 Ci tmTgNk nkR0 hCi tm_tgNk tm_R0
+/-- The time bound at the machine's parameters. -/
+theorem tm_bigO_nk {α : ℚ} (B N0 : ℕ) (Ci : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000))
+    (hα : tmAC + e45 < (α : ℝ)) :
+    BigOSpeedrun.SubsetSum.BigO (tmTG B N0 Ci tmTgNk nkR0) α :=
+  tm_bigO_gen B N0 Ci tmTgNk nkR0 hCi tm_tgNk tm_R0 hα
 
 end SS.Fast.Numbers
