@@ -1,0 +1,126 @@
+{
+  "exhaustive_reachability_checks": 6652,
+  "exact_saddle_bracket": {
+    "root_bracket_numerators": [
+      199750991630287,
+      199750991630288
+    ],
+    "root_bracket_denominator": 200000000000000,
+    "cost_signs": [
+      -1,
+      1
+    ],
+    "beta_at_upper_bracket": [
+      "0.8233152624537712570498851959105643284474",
+      "0.1495775453911151065900245400373169928091",
+      "0.02710719215511363636009026405211867874347"
+    ],
+    "two_digit_cap_slack": "0.00218580562298036363990973594788132125653",
+    "nonzero_digit_cap_slack": "0.01125935468413325704988519591056432844743"
+  },
+  "finite_counts": [
+    {
+      "n": 30,
+      "query_type": [
+        24,
+        5,
+        1
+      ],
+      "retained_fraction": 0.8985148611944656
+    },
+    {
+      "n": 100,
+      "query_type": [
+        81,
+        16,
+        3
+      ],
+      "retained_fraction": 0.7681174548493367
+    },
+    {
+      "n": 300,
+      "query_type": [
+        243,
+        48,
+        9
+      ],
+      "retained_fraction": 0.751266009885098
+    },
+    {
+      "n": 1000,
+      "query_type": [
+        812,
+        159,
+        29
+      ],
+      "retained_fraction": 0.7523987068715751
+    }
+  ],
+  "four_digit_counterexample": {
+    "joint_1": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "joint_2": [
+      [
+        1,
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "source_type": [
+      4,
+      3,
+      2,
+      1
+    ],
+    "output_type": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "meaning": "fixed marginals do not force the uniform joint type for four digits"
+  }
+}
