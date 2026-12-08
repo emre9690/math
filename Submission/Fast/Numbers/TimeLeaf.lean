@@ -45,14 +45,34 @@ theorem tm_Rmax : tmN (fun n => Rmax (par n).d) 0 := by
     _ ≤ ((2 * n) ^ E55) ^ 2 := Nat.pow_le_pow_left h 2
     _ = 2 ^ (2 * E55) * n ^ (2 * E55) := by rw [← pow_mul, mul_pow, mul_comm E55 2]
 
-theorem tm_nPat : tmN (fun n => nPat (par n).q (par n).d) e45 := by
-  intro ε hε
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have h := card_Pat_le n (by omega)
-  rw [SS.Fast.Det.card_Pat_eq] at h
-  refine h.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
-  have : (0 : ℝ) ≤ n := by positivity
-  nlinarith
+theorem tm_dN_atTop : Tendsto dN atTop atTop := by
+  refine tendsto_atTop.2 fun b => ?_
+  filter_upwards [eventually_ge_atTop (2 ^ b)] with n hn
+  have hn0 : n ≠ 0 := fun h => by subst h; exact absurd hn (Nat.not_le.mpr (Nat.two_pow_pos b))
+  have hlog : b ≤ Nat.log2 n := (Nat.le_log2 hn0).mpr hn
+  unfold dN
+  calc b ≤ Nat.log2 n + 1 := Nat.le_succ_of_le hlog
+    _ ≤ 2 ^ 55 * (Nat.log2 n + 1) := Nat.le_mul_of_pos_left _ (Nat.two_pow_pos 55)
+
+theorem tm_Cc3 : tmN (fun d => Cc d * (Cc d * Cc d)) 0 := by
+  have hCc : tmN (fun d => Cc d) 0 := tmN_lin (2 ^ 26) 1
+  have h := tmN_mul hCc (tmN_mul hCc hCc)
+  rw [show (0 : ℝ) + (0 + 0) = 0 by norm_num] at h
+  exact h
+
+theorem tm_qd_le (n : ℕ) : (par n).q * (par n).d ≤ n := by
+  rw [par_q, par_d]; exact Nat.div_mul_le_self n (dN n)
+
+/-- Polynomially many labels per growing block give a subexponential pattern count. -/
+theorem tm_nPat : tmN (fun n => nPat (par n).q (par n).d) 0 := by
+  have h := tmN_blocks (f := fun d => Cc d * (Cc d * Cc d)) (q := fun n => (par n).q)
+    (d := fun n => (par n).d) tm_Cc3 (by simpa only [par_d] using tm_dN_atTop) tm_qd_le
+  unfold nPat
+  exact h
+
+/-- The per-block rounding factor has rate zero. -/
+theorem tm_two_pow_q : tmN (fun n => 2 ^ (par n).q) 0 :=
+  tmN_blocks (tmN_c 2) (by simpa only [par_d] using tm_dN_atTop) tm_qd_le
 
 theorem tm_divd (n : ℕ) : ((n / dN n : ℕ) : ℝ) ≤ n / 2 ^ 55 := by
   have h1 : n / dN n ≤ n / 2 ^ 55 := Nat.div_le_div_left (by unfold dN; nlinarith) (by positivity)
@@ -60,32 +80,16 @@ theorem tm_divd (n : ℕ) : ((n / dN n : ℕ) : ℝ) ≤ n / 2 ^ 55 := by
     _ ≤ _ := by have := Nat.cast_div_le (α := ℝ) (m := n) (n := 2 ^ 55); norm_num at this ⊢; exact this
 
 theorem tm_CL : tmN (fun n => (par n).capL) tmAC := by
-  have hr := tmE_rpow (fun n : ℕ => e45 * n + ((n / 2 ^ 20 + 1 : ℕ) : ℝ) +
-      ((4999 * n / 10000 + 1 + (4 * n / 2 ^ 20 + 1) + n / dN n + 2 : ℕ) : ℝ)) (a := tmAC) (b := 6)
-    (Eventually.of_forall fun n => by
-      have h1 := Nat.cast_div_le (α := ℝ) (m := n) (n := 2 ^ 20)
-      have h2 := Nat.cast_div_le (α := ℝ) (m := 4999 * n) (n := 10000)
-      have h3 := Nat.cast_div_le (α := ℝ) (m := 4 * n) (n := 2 ^ 20)
-      have h4 := tm_divd n
-      push_cast at h1 h2 h3 ⊢
-      have he := e45_eq
-      have hn : (0 : ℝ) ≤ n := by positivity
-      unfold tmAC
-      rw [he]
-      have : (1 : ℝ) / 2 ^ 45 * n + n / 2 ^ 55 ≤ 1 / 2 ^ 20 * n := by
-        have : (1 : ℝ) / 2 ^ 45 + 1 / 2 ^ 55 ≤ 1 / 2 ^ 20 := by norm_num
-        nlinarith
-      nlinarith)
-  refine tmE_mono_ev ?_ hr
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  have hP := card_Pat_le n (by omega)
-  rw [SS.Fast.Det.card_Pat_eq] at hP
-  unfold nPat at hP
-  rw [Real.rpow_add (by norm_num), Real.rpow_add (by norm_num), Real.rpow_natCast, Real.rpow_natCast]
-  rw [par_capL]
-  rw [par_q, par_d] at hP
-  push_cast at hP ⊢
-  gcongr
+  have h1 := tmN_two_pow_lin (fun n => n / 2 ^ 20 + 1) (2 ^ 20) 1 0 (2 ^ 20) (by norm_num)
+    (fun n => by omega)
+  have h2 := tmN_two_pow_lin (fun n => 4999 * n / 10000 + 1 + (4 * n / 2 ^ 20 + 1) + 2)
+    (10000 * 2 ^ 20) (4999 * 2 ^ 20 + 40000) 0 (4 * 10000 * 2 ^ 20) (by norm_num) (fun n => by omega)
+  have h := tmN_mul (tmN_mul tm_nPat h1) (tmN_mul h2 tm_two_pow_q)
+  refine tmN_le ?_ (tmN_mono (fun n => le_of_eq ?_) h)
+  · unfold tmAC; norm_num
+  · rw [par_capL, nPat, par_q, par_d]
+    simp only [pow_add]
+    ring
 
 theorem tm_cap : tmN (fun n => (par n).cap) tmAC := by
   have := tmN_two_pow_lin (fun n => 4999 * n / 10000 + 1) 10000 4999 0 10000 (by norm_num) (fun n => by omega)

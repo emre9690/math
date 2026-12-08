@@ -5,7 +5,7 @@ import Submission.Fast.Numbers.TimeMain
 
 The free parameters of `spK` (`L`, `Kb`, `Lc`, `HB`, `Lc2`, `R`, `Fmax`), the output-routine bound `Cout` and the
 prime-draw bound `R0` may be any functions of `n` with these rates: `L, Kb, Lc, Lc2` polynomial (rate 0) and
-`HB, R, Fmax, Cout, R0` of rate `tmAC = 0.4999 + 6/2^20`. The whole-run bound has rate `tmAC + e45`.
+`HB, R, Fmax, Cout, R0` of rate `tmAC = 0.4999 + 5/2^20`. The whole-run bound has rate `tmAC`.
 (`F`, `W1`, `W2` do not enter the cost.)
 -/
 
@@ -44,7 +44,7 @@ variable {L Kb Lc HB Lc2 R Fmax Cout : ℕ → ℕ}
 
 theorem tm_tgG (hL : tmN L 0) (hKb : tmN Kb 0) (hLc : tmN Lc 0) (hHB : tmN HB tmAC) (hLc2 : tmN Lc2 0)
     (hR : tmN R tmAC) (hF : tmN Fmax tmAC) (hC : tmN Cout tmAC) :
-    tmN (tmTgG L Kb Lc HB Lc2 R Fmax Cout) (tmAC + e45) := by
+    tmN (tmTgG L Kb Lc HB Lc2 R Fmax Cout) (tmAC) := by
   have hq := tm_q; have hd := tm_d; have hRm := tm_Rmax; have hN := tm_Nc; have hK := tm_Kc
   have hCL := tm_CL; have hlCL := tm_logCL; have hP := tm_nPat
   have hm := tm_m; have hKa := tm_Ka; have hNt := tm_Ntr
@@ -67,7 +67,7 @@ theorem tm_tgG (hL : tmN L 0) (hKb : tmN Kb 0) (hLc : tmN Lc 0) (hHB : tmN HB tm
     · tm_go
     · tm_ineq
   have hc : tmN (fun n => tmChkB (par n).q (par n).d n (L n) (par n).Nc (par n).Kc (Kb n) (Lc n)
-      (par n).capL (HB n)) (tmAC + e45) := by
+      (par n).capL (HB n)) (tmAC) := by
     unfold tmChkB tmPatB nLI
     apply tmN_up
     · tm_go
@@ -89,8 +89,8 @@ theorem tm_tgG (hL : tmN L 0) (hKb : tmN Kb 0) (hLc : tmN Lc 0) (hHB : tmN HB tm
 
 end
 
-theorem tm_mainG {tg R0 : ℕ → ℕ} (ht : tmN tg (tmAC + e45)) (hR0 : tmN R0 tmAC) :
-    tmN (tmMainG tg R0) (tmAC + e45) := by
+theorem tm_mainG {tg R0 : ℕ → ℕ} (ht : tmN tg (tmAC)) (hR0 : tmN R0 tmAC) :
+    tmN (tmMainG tg R0) (tmAC) := by
   have hKp := tm_Kp; have hh := tm_half; have hc0 := tm_cap0; have hKv := tm_Kv; have hK0 := tm_K0
   have hNv := tm_Nv
   unfold tmMainG
@@ -100,23 +100,23 @@ theorem tm_mainG {tg R0 : ℕ → ℕ} (ht : tmN tg (tmAC + e45)) (hR0 : tmN R0 
 
 /-- **The time bound, generic form.** -/
 theorem tm_bigO_gen {α : ℚ} (B N0 : ℕ) (Ci tg R0 : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000))
-    (ht : tmN tg (tmAC + e45)) (hR0 : tmN R0 tmAC) (hα : tmAC + e45 < (α : ℝ)) :
+    (ht : tmN tg (tmAC)) (hR0 : tmN R0 tmAC) (hα : tmAC < (α : ℝ)) :
     BigOSpeedrun.SubsetSum.BigO (tmTG B N0 Ci tg R0) α := by
   have hm := tm_mainG ht hR0
   have hCi' : tmN Ci tmAC := tmN_le (by unfold tmAC; norm_num) hCi
-  have h : tmN (fun n => B + 23 * n + Ci n + tmMainG tg R0 n) (tmAC + e45) := by
+  have h : tmN (fun n => B + 23 * n + Ci n + tmMainG tg R0 n) (tmAC) := by
     apply tmN_up
     · tm_go
     · tm_ineq
-  have hT : tmN (tmTG B N0 Ci tg R0) (tmAC + e45) := by
+  have hT : tmN (tmTG B N0 Ci tg R0) (tmAC) := by
     refine tmN_mono_ev ?_ h
     filter_upwards [eventually_ge_atTop N0] with n hn
     unfold tmTG; rw [if_neg (by omega : ¬ n < N0)]
   have hα0 : 0 ≤ α := by
-    exact_mod_cast (add_nonneg tmAC_nonneg e45_pos.le).trans hα.le
+    exact_mod_cast tmAC_nonneg.trans hα.le
   have hnum : (α.num.toNat : ℝ) = (α.num : ℝ) := by
     exact_mod_cast Int.toNat_of_nonneg (Rat.num_nonneg.mpr hα0)
-  have hrate : tmAC + e45 < (α.num.toNat : ℝ) / α.den := by
+  have hrate : tmAC < (α.num.toNat : ℝ) / α.den := by
     rw [hnum, ← Rat.cast_def]
     exact hα
   obtain ⟨K, hK⟩ := tm_bigO_of α.num.toNat α.den α.den_pos hT hrate

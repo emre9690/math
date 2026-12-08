@@ -5,7 +5,7 @@ import Submission.Fast.Alias.Balance
 # The whole-run time bound
 
 `tm_bigO`: `BigO (tmT B N0 Ci) (49995/100000)` for every constant `B`, threshold `N0`, and init cost `Ci` of rate
-`0.4999`. The rate of `tmT` is `0.4999 + 6/2^20 + 2^(-45) < 0.49995`.
+`0.4999`. The rate of `tmT` is `0.4999 + 5/2^20 < 0.49995`.
 -/
 
 open Filter Topology SS.Fast.Checksum SS.Fast.Det
@@ -51,7 +51,7 @@ theorem tm_vtB : tmN (fun n => tmVtB (par n).q (par n).d n (tmL n) (par n).Nc (p
   · tm_ineq
 
 theorem tm_chkB : tmN (fun n => tmChkB (par n).q (par n).d n (tmL n) (par n).Nc (par n).Kc (tmKb n) (tmLc n)
-    (par n).capL (tmHB n)) (tmAC + e45) := by
+    (par n).capL (tmHB n)) (tmAC) := by
   have hq := tm_q; have hd := tm_d; have hR := tm_Rmax; have hN := tm_Nc; have hK := tm_Kc
   have hLc := tm_Lc; have hP := tm_nPat; have hv := tm_vtB
   unfold tmChkB tmPatB nLI
@@ -81,14 +81,14 @@ theorem tm_tgVB : tmN (fun n => tmTgVB n (n * tmFmax n)) tmAC := by
   · tm_go
   · tm_ineq
 
-theorem tm_tg : tmN tmTg (tmAC + e45) := by
+theorem tm_tg : tmN tmTg (tmAC) := by
   have hc := tm_chkB; have hs := tm_tgSB; have hv := tm_tgVB; have hF := tm_Fmax
   unfold tmTg tmTgTB
   apply tmN_up
   · tm_go
   · tm_ineq
 
-theorem tm_main : tmN tmMain (tmAC + e45) := by
+theorem tm_main : tmN tmMain (tmAC) := by
   have hKp := tm_Kp; have hh := tm_half; have hc0 := tm_cap0; have hKv := tm_Kv; have hK0 := tm_K0
   have hR0 := tm_R0; have hNv := tm_Nv; have ht := tm_tg
   unfold tmMain
@@ -96,11 +96,11 @@ theorem tm_main : tmN tmMain (tmAC + e45) := by
   · tm_go
   · tm_ineq
 
-/-- The whole-run bound has rate `tmAC + 2^(-45)` when the init routine has rate `0.4999`. -/
-theorem tm_T (B N0 : ℕ) (Ci : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000)) : tmN (tmT B N0 Ci) (tmAC + e45) := by
+/-- The whole-run bound has rate `tmAC` when the init routine has rate `0.4999`. -/
+theorem tm_T (B N0 : ℕ) (Ci : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000)) : tmN (tmT B N0 Ci) (tmAC) := by
   have hm := tm_main
   have hCi' : tmN Ci tmAC := tmN_le (by unfold tmAC; norm_num) hCi
-  have h : tmN (fun n => B + 23 * n + Ci n + tmMain n) (tmAC + e45) := by
+  have h : tmN (fun n => B + 23 * n + Ci n + tmMain n) (tmAC) := by
     apply tmN_up
     · tm_go
     · tm_ineq
