@@ -68,7 +68,7 @@ theorem mb_iniCost_le (n : ℕ) :
 theorem tm_iniCost : tmN iniCost (4999 / 10000) := tm_init_ok iniCost _ 2 mb_iniCost_le
 
 /-- **The time bound** for the init cost `iniCost`, at the machine's `tg` and `R0`. -/
-theorem tm_bigO_main {α : ℚ} (B N0 : ℕ) (hα : tmAC + e45 < (α : ℝ)) :
+theorem tm_bigO_main {α : ℚ} (B N0 : ℕ) (hα : tmAC < (α : ℝ)) :
     BigOSpeedrun.SubsetSum.BigO (tmTG B N0 iniCost tmTgNk nkR0) α :=
   tm_bigO_nk B N0 iniCost tm_iniCost hα
 

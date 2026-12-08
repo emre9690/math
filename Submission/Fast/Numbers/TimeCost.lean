@@ -90,6 +90,24 @@ theorem tmN_two_pow_lin (x : ℕ → ℕ) (K A B C : ℕ) (hK : 0 < K)
   refine le_trans ?_ (hn.trans (le_of_eq (by ring_nf)))
   exact le_refl _
 
+/-- Rate-zero work per growing block stays rate zero when the blocks fit in the input. -/
+theorem tmN_blocks {f q d : ℕ → ℕ} (hf : tmN f 0)
+    (hd : Tendsto d atTop atTop) (hqd : ∀ n, q n * d n ≤ n) :
+    tmN (fun n => f (d n) ^ q n) 0 := by
+  intro ε hε
+  filter_upwards [hd.eventually (hf ε hε)] with n hn
+  simp only [zero_add] at hn ⊢
+  have hqd' : (d n : ℝ) * q n ≤ n := by
+    exact_mod_cast (by simpa [mul_comm] using hqd n)
+  calc ((f (d n) ^ q n : ℕ) : ℝ) = (f (d n) : ℝ) ^ q n := by push_cast; rfl
+    _ ≤ ((2 : ℝ) ^ (ε * d n)) ^ q n :=
+      pow_le_pow_left₀ (by positivity) hn _
+    _ = (2 : ℝ) ^ (ε * ((d n : ℝ) * q n)) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      congr 1; ring
+    _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by norm_num)
+      (mul_le_mul_of_nonneg_left hqd' hε.le)
+
 /-! ## Chosen parameters -/
 
 def tmL (n : ℕ) : ℕ := Nat.log2 n + 6
@@ -155,12 +173,13 @@ def tmT (B N0 : ℕ) (Ci : ℕ → ℕ) (n : ℕ) : ℕ := B + 23 * n + Ci n + (
 
 /-! ## The rates used -/
 
-/-- The rate of the list caps: `0.4999 + 6/2^20`. -/
-noncomputable def tmAC : ℝ := 4999 / 10000 + 6 / 2 ^ 20
+/-- The rate of the list caps, and of the whole run: `0.4999 + 5/2^20`. The pattern count and the per-block
+rounding factor `2^q` have rate `0` (`tmN_blocks`), so neither adds to it. -/
+noncomputable def tmAC : ℝ := 4999 / 10000 + 5 / 2 ^ 20
 
 theorem tmAC_nonneg : 0 ≤ tmAC := by unfold tmAC; norm_num
 
-/-- The overall rate: `tmAC + 2^(-45) < 0.49995`. -/
-theorem tmA_lt : tmAC + e45 < 9999 / 20000 := by rw [e45_eq]; unfold tmAC; norm_num
+/-- The overall rate: `tmAC < 0.49995`. -/
+theorem tmA_lt : tmAC < 9999 / 20000 := by unfold tmAC; norm_num
 
 end SS.Fast.Numbers

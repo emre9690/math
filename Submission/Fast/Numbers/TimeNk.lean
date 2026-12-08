@@ -34,7 +34,7 @@ theorem tm_mainNk_eq (n b : ℕ) :
 theorem tm_nkZ : tmN nkZ tmAC :=
   tm_Z_lin nkZ 2 fun n => by unfold nkZ; exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
-theorem tm_tgNk : tmN tmTgNk (tmAC + e45) := by
+theorem tm_tgNk : tmN tmTgNk (tmAC) := by
   have hHB : tmN nkHB tmAC := by
     have := tmN_two_pow_lin (fun n => 4999 * n / 10000 + 3) 10000 4999 0 30000 (by norm_num) (fun n => by omega)
     exact tmN_le (by unfold tmAC; norm_num) (tmN_mono (fun n => le_refl _) this)
@@ -43,7 +43,7 @@ theorem tm_tgNk : tmN tmTgNk (tmAC + e45) := by
 
 /-- The time bound at the machine's parameters. -/
 theorem tm_bigO_nk {α : ℚ} (B N0 : ℕ) (Ci : ℕ → ℕ) (hCi : tmN Ci (4999 / 10000))
-    (hα : tmAC + e45 < (α : ℝ)) :
+    (hα : tmAC < (α : ℝ)) :
     BigOSpeedrun.SubsetSum.BigO (tmTG B N0 Ci tmTgNk nkR0) α :=
   tm_bigO_gen B N0 Ci tmTgNk nkR0 hCi tm_tgNk tm_R0 hα
 

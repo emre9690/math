@@ -13,7 +13,7 @@ the main command `s`.
 `final_of`: from (1) `s` halting with the value of a random program `p n x` within `C n` steps from any state that
 holds the input, (2) the error of `p n x` at most `1/3`, both for `2^(100 j) ≤ n` and `x.bits ≤ 2^(n/2^20)`, and
 (3) a `BigO` bound on `D(n+1) + (if n < 2^(100 j) then tmFB n else C n)` for every `D`, it follows that
-`SolvedInTime α`. `solved_of`: the same for rational `α > tmAC + e45` from the main-branch shape of
+`SolvedInTime α`. `solved_of`: the same for rational `α > tmAC` from the main-branch shape of
 `mb_mainE`, an `er_main` style error bound (eventually in `n`) and `tmN Ci 0.4999` for the init cost.
 -/
 
@@ -232,7 +232,7 @@ open Classical in
 /-- **`SolvedInTime α` from the three inputs of the main branch**: the main command `s` halts with the
 value of `Pm n x` within `Ci n + tmMainG tmTgNk nkR0 n` steps for `2^100 ≤ n` (the shape of `mb_mainE`), its
 error is at most `1/3` for large `n` and `x.bits ≤ 2^(n/2^20)` (the shape of `er_main`, see `dp_wrong`), and the
-init cost has rate `0.4999`. The exponent `α` is strictly above `tmAC + e45`. -/
+init cost has rate `0.4999`. The exponent `α` is strictly above `tmAC`. -/
 theorem solved_of {α : ℚ} (s : Stmt) (Ci : ℕ → ℕ)
     (Pm : ∀ (n : ℕ) (x : Instance n), Prog (BitVec (wordLength n x.bits)) Bool)
     (hwf : ∀ (n : ℕ) (x : Instance n) ρ, WF (brE (wordLength n x.bits) (brMi x) ρ) s)
@@ -242,7 +242,7 @@ theorem solved_of {α : ℚ} (s : Stmt) (Ci : ℕ → ℕ)
         Hl (brE (wordLength n x.bits) (brMi x) ρ) s m (runP (Pm n x) ρ 0).1 (Ci n + tmMainG tmTgNk nkR0 n))
     (herr : ∃ N1, ∀ n ≥ N1, ∀ (x : Instance n), x.bits ≤ 2 ^ (n / 2 ^ 20) →
       E (Pm n x) (wrongInd (fun i : Fin n => ((dpaN x i : ℕ) : ℤ)) (x.t : ℤ)) ≤ 1 / 3)
-    (hCi : tmN Ci (4999 / 10000)) (hα : tmAC + e45 < (α : ℝ)) :
+    (hCi : tmN Ci (4999 / 10000)) (hα : tmAC < (α : ℝ)) :
     SolvedInTime α := by
   obtain ⟨N1, hN1⟩ := herr
   have hj1 : N1 ≤ 2 ^ (100 * (N1 + 1)) :=
